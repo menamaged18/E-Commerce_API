@@ -61,7 +61,7 @@ IUnitOfWork (SaveChangesAsync).
 📌 Phase 4: Infrastructure Layer (Database & Configurations)
 Goal: Implement EF Core, configurations, and repository patterns.
 Tasks:
-DbContext: Create AppDbContext inheriting from IdentityDbContext<User> (setup User entity later, just use default for now).
+DbContext: Create AppDbContext inheriting from IdentityDbContext<User> .
 Entity Configurations (Fluent API):
 Product: Name nvarchar(100), Description nvarchar(500), PictureUrl nvarchar(200), Price decimal(18,2).
 DeliveryMethod: Price decimal(8,2), ShortName max 50, Description max 100, DeliveryTime max 50.
