@@ -5,6 +5,7 @@ using E_Commerce.Application.Identity;
 using E_Commerce.Domain.Identity;
 using E_Commerce.Infrastructure;
 using E_Commerce.Infrastructure.Identity;
+using E_Commerce.Infrastructure.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
@@ -53,6 +54,16 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddApplicationServices();
 builder.Services.AddBasketServices();
 
+// Output Caching with Redis
+builder.Services.AddOutputCache(options =>
+{
+    options.AddRedis(options =>
+    {
+        options.Configuration = builder.Configuration.GetConnectionString("Redis") ?? "localhost:6379";
+    });
+    options.AddBasePolicy(builder => builder.Expire(TimeSpan.FromMinutes(30)));
+});
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -78,13 +89,22 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
+// Seed database
+using (var scope = app.Services.CreateScope())
+{
+    await DbSeeder.SeedAsync(scope.ServiceProvider);
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
+app.UseExceptionMiddleware();
 app.UseHttpsRedirection();
+
+app.UseOutputCache();
 
 app.UseAuthentication();
 app.UseAuthorization();

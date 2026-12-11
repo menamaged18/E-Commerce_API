@@ -16,6 +16,7 @@ public class BasketsController : ControllerBase
     }
 
     [HttpGet]
+    [OutputCache]
     public async Task<ActionResult<CustomerBasket>> GetBasket([FromQuery] string id)
     {
         var basket = await _basketService.GetBasketAsync(id);

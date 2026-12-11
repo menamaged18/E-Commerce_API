@@ -16,6 +16,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpGet]
+    [OutputCache]
     public async Task<ActionResult<IReadOnlyList<ProductDto>>> GetProducts()
     {
         var products = await _productService.GetAllProductsAsync();
@@ -23,6 +24,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpGet("{id}")]
+    [OutputCache]
     public async Task<ActionResult<ProductDto>> GetProduct(int id)
     {
         var product = await _productService.GetProductByIdAsync(id);
@@ -30,6 +32,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpGet("brands")]
+    [OutputCache]
     public async Task<ActionResult<IReadOnlyList<BrandDto>>> GetBrands()
     {
         var brands = await _productService.GetAllBrandsAsync();
@@ -37,6 +40,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpGet("types")]
+    [OutputCache]
     public async Task<ActionResult<IReadOnlyList<TypeDto>>> GetTypes()
     {
         var types = await _productService.GetAllTypesAsync();
