@@ -1,0 +1,13 @@
+**/.vs
+**/bin
+**/obj
+**/Migrations
+**/*.user
+**/*.slnx
+appsettings.Development.json
+launchSettings.json
+.vscode
+.git
+.gitignore
+README.md
+ProjectOverviewAndInstrcutions.md

@@ -1,4 +1,5 @@
 using System.Text;
+using E_Commerce.Application;
 using E_Commerce.Application.Identity;
 using E_Commerce.Domain.Identity;
 using E_Commerce.Infrastructure;
@@ -48,6 +49,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddApplicationServices();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

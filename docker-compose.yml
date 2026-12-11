@@ -1,0 +1,40 @@
+services:
+  ecommerce-db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: ecommerce-db
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "minaAdminPassword@123"
+      MSSQL_PID: Express
+    ports:
+      - "1433:1433"
+    volumes:
+      - ecommerce_db_data:/var/opt/mssql
+    healthcheck:
+      test: [ "CMD", "/opt/mssql-tools18/bin/sqlcmd", "-C", "-S", "localhost", "-U", "SA", "-P", "minaAdminPassword@123", "-Q", "SELECT 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  ecommerce-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ecommerce-api
+    depends_on:
+      ecommerce-db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=ecommerce-db,1433;Database=ECommerceDb;User=SA;Password=minaAdminPassword@123;TrustServerCertificate=True"
+      Token__Key: "E-Commerce-API-Development-Secret-Key-With-At-Least-32-Characters"
+      Token__Issuer: "E-Commerce-API"
+      Token__Audience: "E-Commerce-Client"
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: "http://+:8080"
+    ports:
+      - "8080:8080"
+    restart: on-failure
+
+volumes:
+  ecommerce_db_data:

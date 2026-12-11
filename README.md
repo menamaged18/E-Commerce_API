@@ -44,10 +44,15 @@ The Domain layer has zero external dependencies.
 - `InfrastructureServiceExtensions` for DI registration
 - Initial SQL Server migration: `InitialCreate`
 
-### ⏳ Phase 5: Application Layer & Product Module (Pending)
-- Product DTOs and AutoMapper mapping profile
-- Product services with navigation property handling
-- `ProductsController` endpoints
+### ✅ Phase 5: Application Layer & Product Module
+- Product DTOs: `ProductDto`, `BrandDto`, `TypeDto`
+- AutoMapper `ProductMappingProfile` with entity-to-DTO mapping
+- `IProductService` and `ProductService` with `GetAllProductsAsync()`, `GetProductByIdAsync(int id)`, `GetAllBrandsAsync()`, `GetAllTypesAsync()`
+- Navigation properties (`Brand`, `Type`) loaded via `.Include()` in the service
+- `ProductsController` with endpoints: `GET /api/products`, `GET /api/products/{id}`, `GET /api/products/brands`, `GET /api/products/types`
+- `ApplicationServiceExtensions` for DI registration
+
+### ⏳ Phase 6: Basket Module (Redis) (Pending)
 ## 📁 Project Structure
 
 ```
@@ -55,23 +60,37 @@ E-Commerce_API/
 ├── E-Commerce_API.slnx
 ├── ProjectOverviewAndInstrcutions.md
 ├── README.md
+├── Dockerfile
+├── docker-compose.yml
+├── .dockerignore
 ├── E_Commerce.API/
 │   ├── Program.cs
 │   ├── appsettings.json
 │   ├── appsettings.Development.json
 │   ├── Controllers/
 │   │   ├── AuthenticationController.cs
+│   │   ├── ProductsController.cs
 │   │   └── WeatherForecastController.cs
 │   ├── Properties/
 │   │   └── launchSettings.json
 │   └── E_Commerce.API.csproj
 ├── E_Commerce.Application/
+│   ├── ApplicationServiceExtensions.cs
+│   ├── DTOs/
+│   │   ├── BrandDto.cs
+│   │   ├── ProductDto.cs
+│   │   └── TypeDto.cs
 │   ├── Identity/
 │   │   ├── IAuthService.cs
 │   │   ├── LoginDto.cs
 │   │   ├── RegisterDto.cs
 │   │   ├── UserDto.cs
 │   │   └── AddressDto.cs
+│   ├── MappingProfiles/
+│   │   └── ProductMappingProfile.cs
+│   ├── Products/
+│   │   ├── IProductService.cs
+│   │   └── ProductService.cs
 │   └── E_Commerce.Application.csproj
 ├── E_Commerce.Domain/
 │   ├── Common/
@@ -158,6 +177,62 @@ The API will be available at `https://localhost:5001` (or as configured in `laun
 ### Swagger UI
 
 Navigate to `/swagger` to explore and test the API endpoints. JWT Bearer authentication is configured for secured endpoints.
+
+## 🐳 Docker
+
+### Prerequisites
+- [Docker](https://www.docker.com/products/docker-desktop/)
+- [Docker Compose](https://docs.docker.com/compose/)
+
+### Run with Docker Compose (API + MSSQL Server)
+
+From the solution root:
+
+```powershell
+# Build and start both the API and SQL Server containers
+docker-compose up --build
+
+# Run in detached mode
+docker-compose up --build -d
+
+# Stop and remove containers
+docker-compose down
+
+# Remove containers and the database volume (warning: deletes all data)
+docker-compose down -v
+```
+
+### Service Details
+
+| Service | Container | Port | Description |
+|---------|-----------|------|-------------|
+| `ecommerce-db` | MSSQL Server 2022 Express | 1433 | SQL Server database |
+| `ecommerce-api` | E-Commerce API | 8080 | ASP.NET Core Web API |
+
+### Environment Variables
+
+The `docker-compose.yml` configures the following:
+
+- `ConnectionStrings__DefaultConnection` — SQL Server connection string pointing to the `ecommerce-db` container
+- `Token__Key`, `Token__Issuer`, `Token__Audience` — JWT token settings
+- `ASPNETCORE_ENVIRONMENT` — Set to `Development`
+- `ASPNETCORE_URLS` — API listens on `http://+:8080`
+
+### Apply Migrations in Docker
+
+Once containers are running, apply the initial migration to create the database schema:
+
+```powershell
+# Execute inside the API container
+docker exec -it ecommerce-api dotnet ef database update
+```
+
+Or run migrations locally before building:
+
+```powershell
+dotnet ef database update --project E_Commerce.Infrastructure --startup-project E_Commerce.API
+```
+
 ## 🔐 Authentication Endpoints
 
 | Method | Endpoint | Description | Auth |
@@ -168,6 +243,15 @@ Navigate to `/swagger` to explore and test the API endpoints. JWT Bearer authent
 | GET | `/api/authentication/currentuser` | Get current user info | Yes |
 | GET | `/api/authentication/address` | Get user address | Yes |
 | PUT | `/api/authentication/address` | Update user address | Yes |
+
+## 🛍️ Product Endpoints
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| GET | `/api/products` | Get all products (includes Brand & Type) | No |
+| GET | `/api/products/{id}` | Get product by ID | No |
+| GET | `/api/products/brands` | Get all product brands | No |
+| GET | `/api/products/types` | Get all product types | No |
 
 ## 🛠️ Technologies
 
@@ -188,4 +272,4 @@ Navigate to `/swagger` to explore and test the API endpoints. JWT Bearer authent
 
 ---
 
-*Current phase: Phase 4 complete. Awaiting confirmation to start Phase 5.*
+*Current phase: Phase 5 complete. Awaiting confirmation to start Phase 6.*
