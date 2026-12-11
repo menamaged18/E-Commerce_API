@@ -60,7 +60,21 @@ The Domain layer has zero external dependencies.
 - `BasketsController` with endpoints: `GET /api/baskets?id={id}`, `POST /api/baskets`, `DELETE /api/baskets/{id}`
 - Redis connection string added to `appsettings.json`
 
-### ⏳ Phase 7: Order & Payment Modules (Pending)
+### ✅ Phase 7: Order & Payment Modules
+- `OrderDto`, `OrderItemDto`, `DeliveryMethodDto`, `OrderAddressDto`, `CreateOrderDto` DTOs
+- AutoMapper mapping for Order entities → DTOs
+- `IOrderService` and `OrderService`:
+  - `CreateOrderAsync`: Fetches basket from Redis, validates product prices against DB, maps basket items to OrderItems, calculates SubTotal + Total (with DeliveryMethod cost), saves to DB
+  - `GetOrdersForUserAsync`: Gets orders filtered by buyer email
+  - `GetOrderByIdAsync`: Gets order by ID
+  - `GetDeliveryMethodsAsync`: Gets all delivery methods
+- `IPaymentService` and `PaymentService` (Infrastructure, Stripe.net):
+  - `CreateOrUpdatePaymentIntent(string basketId)`: Creates Stripe PaymentIntent, returns client secret
+- `OrdersController` with endpoints: `POST /api/orders`, `GET /api/orders`, `GET /api/orders/{id}`, `GET /api/orders/deliveryMethods` (all `[Authorize]`)
+- `PaymentsController` with endpoint: `POST /api/payments/{basketId}` (`[Authorize]`)
+- Stripe secret key added to `appsettings.json`
+
+### ⏳ Phase 8: Caching, Seeding & Final Polish (Pending)
 ## 📁 Project Structure
 
 ```
@@ -78,6 +92,8 @@ E-Commerce_API/
 │   ├── Controllers/
 │   │   ├── AuthenticationController.cs
 │   │   ├── BasketsController.cs
+│   │   ├── OrdersController.cs
+│   │   ├── PaymentsController.cs
 │   │   ├── ProductsController.cs
 │   │   └── WeatherForecastController.cs
 │   ├── Properties/
@@ -92,6 +108,11 @@ E-Commerce_API/
 │   │   └── IBasketService.cs
 │   ├── DTOs/
 │   │   ├── BrandDto.cs
+│   │   ├── CreateOrderDto.cs
+│   │   ├── DeliveryMethodDto.cs
+│   │   ├── OrderAddressDto.cs
+│   │   ├── OrderDto.cs
+│   │   ├── OrderItemDto.cs
 │   │   ├── ProductDto.cs
 │   │   └── TypeDto.cs
 │   ├── Identity/
@@ -102,6 +123,11 @@ E-Commerce_API/
 │   │   └── AddressDto.cs
 │   ├── MappingProfiles/
 │   │   └── ProductMappingProfile.cs
+│   ├── Orders/
+│   │   ├── IOrderService.cs
+│   │   └── OrderService.cs
+│   ├── Payments/
+│   │   └── IPaymentService.cs
 │   ├── Products/
 │   │   ├── IProductService.cs
 │   │   └── ProductService.cs
@@ -141,6 +167,8 @@ E-Commerce_API/
 │   │   ├── BasketRepository.cs
 │   │   ├── GenericRepository.cs
 │   │   └── UnitOfWork.cs
+│   ├── Payments/
+│   │   └── PaymentService.cs
 │   ├── Migrations/
 │   │   ├── 20261211201324_InitialCreate.cs
 │   │   ├── 20261211201324_InitialCreate.Designer.cs
@@ -161,12 +189,16 @@ Update `E_Commerce.API/appsettings.json` if needed:
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Server=(localdb)\\MSSQLLocalDB;Database=ECommerceDb;Trusted_Connection=True;TrustServerCertificate=True"
+    "DefaultConnection": "Server=(localdb)\\MSSQLLocalDB;Database=ECommerceDb;Trusted_Connection=True;TrustServerCertificate=True",
+    "Redis": "localhost:6379"
   },
   "Token": {
     "Key": "E-Commerce-API-Development-Secret-Key-With-At-Least-32-Characters",
     "Issuer": "E-Commerce-API",
     "Audience": "E-Commerce-Client"
+  },
+  "Stripe": {
+    "SecretKey": "sk_test_your_stripe_secret_key_here"
   }
 }
 ```
@@ -276,6 +308,21 @@ dotnet ef database update --project E_Commerce.Infrastructure --startup-project 
 | POST | `/api/baskets` | Create or update basket | No |
 | DELETE | `/api/baskets/{id}` | Delete basket by ID | No |
 
+## 📦 Order Endpoints
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| POST | `/api/orders` | Create order from basket | Yes |
+| GET | `/api/orders` | Get orders for current user | Yes |
+| GET | `/api/orders/{id}` | Get order by ID | Yes |
+| GET | `/api/orders/deliveryMethods` | Get all delivery methods | Yes |
+
+## 💳 Payment Endpoints
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| POST | `/api/payments/{basketId}` | Create or update Stripe PaymentIntent | Yes |
+
 ## 🛠️ Technologies
 
 - ASP.NET Core 11
@@ -284,6 +331,8 @@ dotnet ef database update --project E_Commerce.Infrastructure --startup-project 
 - JWT Bearer Authentication
 - Swashbuckle / Swagger
 - AutoMapper
+- StackExchange.Redis
+- Stripe.net
 
 ## 📌 Architecture Notes
 
@@ -295,4 +344,4 @@ dotnet ef database update --project E_Commerce.Infrastructure --startup-project 
 
 ---
 
-*Current phase: Phase 6 complete. Awaiting confirmation to start Phase 7.*
+*Current phase: Phase 7 complete. Awaiting confirmation to start Phase 8.*

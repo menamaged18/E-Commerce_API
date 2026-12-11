@@ -1,6 +1,8 @@
 using E_Commerce.Application.Basket;
+using E_Commerce.Application.Payments;
 using E_Commerce.Domain.Interfaces;
 using E_Commerce.Infrastructure.Identity;
+using E_Commerce.Infrastructure.Payments;
 using E_Commerce.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -21,6 +23,7 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         services.AddSingleton<IBasketRepository, BasketRepository>();
+        services.AddScoped<IPaymentService, PaymentService>();
 
         return services;
     }

@@ -1,5 +1,6 @@
 using AutoMapper;
 using E_Commerce.Application.MappingProfiles;
+using E_Commerce.Application.Orders;
 using E_Commerce.Application.Products;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -16,6 +17,7 @@ public static class ApplicationServiceExtensions
         IMapper mapper = mappingConfig.CreateMapper();
         services.AddSingleton(mapper);
         services.AddScoped<IProductService, ProductService>();
+        services.AddScoped<IOrderService, OrderService>();
         return services;
     }
 }
