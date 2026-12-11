@@ -74,7 +74,16 @@ The Domain layer has zero external dependencies.
 - `PaymentsController` with endpoint: `POST /api/payments/{basketId}` (`[Authorize]`)
 - Stripe secret key added to `appsettings.json`
 
-### ⏳ Phase 8: Caching, Seeding & Final Polish (Pending)
+### ✅ Phase 8: Caching, Seeding & Final Polish
+- **Redis Output Caching**: Configured in `Program.cs` for `[HttpGet]` endpoints with configurable TTL
+- **Database Seeding (`DbSeeder`)**:
+  - Automatically seeds default Identity roles (`Admin`, `SuperAdmin`)
+  - Seeds default `DeliveryMethod` options
+  - Seeds sample `ProductBrand`, `ProductType`, and `Product` catalog data on startup
+- **Global Exception Handling Middleware**: Catches unhandled exceptions and returns standardized `ProblemDetails` JSON responses
+- **Swagger Documentation**: Fully configured with JWT Bearer authentication support for testing secured endpoints in Swagger UI
+- Verified clean build and runtime execution (`dotnet build` & `dotnet run`)
+
 ## 📁 Project Structure
 
 ```
@@ -89,13 +98,14 @@ E-Commerce_API/
 │   ├── Program.cs
 │   ├── appsettings.json
 │   ├── appsettings.Development.json
+│   ├── Middleware/
+│   │   └── ExceptionMiddleware.cs
 │   ├── Controllers/
 │   │   ├── AuthenticationController.cs
 │   │   ├── BasketsController.cs
 │   │   ├── OrdersController.cs
 │   │   ├── PaymentsController.cs
-│   │   ├── ProductsController.cs
-│   │   └── WeatherForecastController.cs
+│   │   └── ProductsController.cs
 │   ├── Properties/
 │   │   └── launchSettings.json
 │   └── E_Commerce.API.csproj
@@ -161,6 +171,8 @@ E-Commerce_API/
 │   │   ├── DeliveryMethodConfiguration.cs
 │   │   ├── OrderConfiguration.cs
 │   │   └── OrderItemConfiguration.cs
+│   ├── Data/
+│   │   └── DbSeeder.cs
 │   ├── Identity/
 │   │   └── AppDbContext.cs
 │   ├── Repositories/
@@ -176,6 +188,7 @@ E-Commerce_API/
 │   ├── InfrastructureServiceExtensions.cs
 │   └── E_Commerce.Infrastructure.csproj
 ```
+
 ## ⚙️ Setup & Run
 
 ### Prerequisites
@@ -343,5 +356,3 @@ dotnet ef database update --project E_Commerce.Infrastructure --startup-project 
 - Owned entities used for `OrderAddress` and `ProductItemOrdered`
 
 ---
-
-*Current phase: Phase 7 complete. Awaiting confirmation to start Phase 8.*
