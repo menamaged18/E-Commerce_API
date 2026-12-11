@@ -1,3 +1,4 @@
+using E_Commerce.Application.Basket;
 using E_Commerce.Domain.Interfaces;
 using E_Commerce.Infrastructure.Identity;
 using E_Commerce.Infrastructure.Repositories;
@@ -18,6 +19,8 @@ public static class InfrastructureServiceExtensions
 
         services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        services.AddSingleton<IBasketRepository, BasketRepository>();
 
         return services;
     }

@@ -52,7 +52,15 @@ The Domain layer has zero external dependencies.
 - `ProductsController` with endpoints: `GET /api/products`, `GET /api/products/{id}`, `GET /api/products/brands`, `GET /api/products/types`
 - `ApplicationServiceExtensions` for DI registration
 
-### ⏳ Phase 6: Basket Module (Redis) (Pending)
+### ✅ Phase 6: Basket Module (Redis)
+- `IBasketRepository` in Application with `GetBasketAsync`, `UpdateBasketAsync`, `DeleteBasketAsync`
+- `BasketRepository` in Infrastructure using StackExchange.Redis (JSON serialization, 30-day expiry)
+- `IBasketService` and `BasketService` in Application for business logic
+- Redis connection registered in `InfrastructureServiceExtensions` (singleton)
+- `BasketsController` with endpoints: `GET /api/baskets?id={id}`, `POST /api/baskets`, `DELETE /api/baskets/{id}`
+- Redis connection string added to `appsettings.json`
+
+### ⏳ Phase 7: Order & Payment Modules (Pending)
 ## 📁 Project Structure
 
 ```
@@ -69,6 +77,7 @@ E-Commerce_API/
 │   ├── appsettings.Development.json
 │   ├── Controllers/
 │   │   ├── AuthenticationController.cs
+│   │   ├── BasketsController.cs
 │   │   ├── ProductsController.cs
 │   │   └── WeatherForecastController.cs
 │   ├── Properties/
@@ -76,6 +85,11 @@ E-Commerce_API/
 │   └── E_Commerce.API.csproj
 ├── E_Commerce.Application/
 │   ├── ApplicationServiceExtensions.cs
+│   ├── Basket/
+│   │   ├── BasketService.cs
+│   │   ├── BasketServiceExtensions.cs
+│   │   ├── IBasketRepository.cs
+│   │   └── IBasketService.cs
 │   ├── DTOs/
 │   │   ├── BrandDto.cs
 │   │   ├── ProductDto.cs
@@ -124,6 +138,7 @@ E-Commerce_API/
 │   ├── Identity/
 │   │   └── AppDbContext.cs
 │   ├── Repositories/
+│   │   ├── BasketRepository.cs
 │   │   ├── GenericRepository.cs
 │   │   └── UnitOfWork.cs
 │   ├── Migrations/
@@ -253,6 +268,14 @@ dotnet ef database update --project E_Commerce.Infrastructure --startup-project 
 | GET | `/api/products/brands` | Get all product brands | No |
 | GET | `/api/products/types` | Get all product types | No |
 
+## 🛒 Basket Endpoints
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| GET | `/api/baskets?id={id}` | Get basket by ID | No |
+| POST | `/api/baskets` | Create or update basket | No |
+| DELETE | `/api/baskets/{id}` | Delete basket by ID | No |
+
 ## 🛠️ Technologies
 
 - ASP.NET Core 11
@@ -272,4 +295,4 @@ dotnet ef database update --project E_Commerce.Infrastructure --startup-project 
 
 ---
 
-*Current phase: Phase 5 complete. Awaiting confirmation to start Phase 6.*
+*Current phase: Phase 6 complete. Awaiting confirmation to start Phase 7.*
