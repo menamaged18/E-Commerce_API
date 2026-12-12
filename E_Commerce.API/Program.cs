@@ -1,4 +1,3 @@
-using System.Text;
 using E_Commerce.Application;
 using E_Commerce.Application.Basket;
 using E_Commerce.Application.Identity;
@@ -10,8 +9,13 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using StackExchange.Redis;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var redisConnectionString = builder.Configuration.GetConnectionString("Redis")
+    ?? throw new InvalidOperationException("ConnectionStrings:RedisConnection is not configured.");
 
 builder.Services.AddInfrastructureServices(builder.Configuration);
 
@@ -54,15 +58,16 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddApplicationServices();
 builder.Services.AddBasketServices();
 
-// Output Caching with Redis
-builder.Services.AddOutputCache(options =>
+// Redis connection for BasketRepository
+builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
+    ConnectionMultiplexer.Connect(redisConnectionString));
+
+// Output Caching backed by Redis
+builder.Services.AddStackExchangeRedisOutputCache(options =>
 {
-    options.AddRedis(options =>
-    {
-        options.Configuration = builder.Configuration.GetConnectionString("Redis") ?? "localhost:6379";
-    });
-    options.AddBasePolicy(builder => builder.Expire(TimeSpan.FromMinutes(30)));
+    options.Configuration = redisConnectionString;
 });
+builder.Services.AddOutputCache();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -90,10 +95,10 @@ builder.Services.AddSwaggerGen(options =>
 var app = builder.Build();
 
 // Seed database
-using (var scope = app.Services.CreateScope())
-{
-    await DbSeeder.SeedAsync(scope.ServiceProvider);
-}
+//using (var scope = app.Services.CreateScope())
+//{
+//    await DbSeeder.SeedAsync(scope.ServiceProvider);
+//}
 
 if (app.Environment.IsDevelopment())
 {

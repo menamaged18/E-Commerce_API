@@ -25,7 +25,6 @@ public class OrdersController : ControllerBase
     }
 
     [HttpGet]
-    [OutputCache]
     public async Task<ActionResult<IReadOnlyList<OrderDto>>> GetOrders()
     {
         var email = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value
@@ -35,7 +34,6 @@ public class OrdersController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    [OutputCache]
     public async Task<ActionResult<OrderDto>> GetOrder(int id)
     {
         var order = await _orderService.GetOrderByIdAsync(id);
@@ -43,7 +41,6 @@ public class OrdersController : ControllerBase
     }
 
     [HttpGet("deliveryMethods")]
-    [OutputCache]
     public async Task<ActionResult<IReadOnlyList<DeliveryMethodDto>>> GetDeliveryMethods()
     {
         var methods = await _orderService.GetDeliveryMethodsAsync();

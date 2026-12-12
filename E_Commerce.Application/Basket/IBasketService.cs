@@ -6,7 +6,7 @@ public interface IBasketService
 {
     Task<CustomerBasket?> GetBasketAsync(string basketId);
 
-    Task<CustomerBasket?> UpdateBasketAsync(CustomerBasket basket);
+    Task<CustomerBasket?> CreateOrUpdateBasketAsync(CustomerBasket basket, TimeSpan? ttl = null);
 
     Task<bool> DeleteBasketAsync(string basketId);
 }

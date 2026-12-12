@@ -16,7 +16,6 @@ public class BasketsController : ControllerBase
     }
 
     [HttpGet]
-    [OutputCache]
     public async Task<ActionResult<CustomerBasket>> GetBasket([FromQuery] string id)
     {
         var basket = await _basketService.GetBasketAsync(id);
@@ -24,9 +23,9 @@ public class BasketsController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<CustomerBasket>> UpdateBasket(CustomerBasket basket)
+    public async Task<ActionResult<CustomerBasket>> CreateOrUpdateBasket(CustomerBasket basket)
     {
-        var updatedBasket = await _basketService.UpdateBasketAsync(basket);
+        var updatedBasket = await _basketService.CreateOrUpdateBasketAsync(basket);
         return updatedBasket is null ? BadRequest() : Ok(updatedBasket);
     }
 

@@ -1,6 +1,5 @@
 using E_Commerce.Application.Basket;
 using E_Commerce.Domain.Basket;
-using Microsoft.Extensions.Configuration;
 using StackExchange.Redis;
 using System.Text.Json;
 
@@ -10,44 +9,30 @@ public class BasketRepository : IBasketRepository
 {
     private readonly IDatabase _database;
 
-    public BasketRepository(IConfiguration configuration)
+    public BasketRepository(IConnectionMultiplexer connection)
     {
-        var redisConnectionString = configuration.GetConnectionString("Redis")
-            ?? throw new InvalidOperationException("Redis connection string is not configured.");
-
-        var connection = ConnectionMultiplexer.Connect(redisConnectionString);
         _database = connection.GetDatabase();
     }
 
     public async Task<CustomerBasket?> GetBasketAsync(string basketId)
     {
-        var data = await _database.StringGetAsync(basketId);
-        if (data.IsNullOrEmpty)
-        {
-            return null;
-        }
+        var basket = await _database.StringGetAsync(basketId);
 
-        var json = data.ToString();
-        return JsonSerializer.Deserialize<CustomerBasket>(json);
+        return basket.IsNullOrEmpty ? null : JsonSerializer.Deserialize<CustomerBasket>(basket.ToString());
     }
 
-    public async Task<CustomerBasket?> UpdateBasketAsync(CustomerBasket basket)
+    public async Task<CustomerBasket?> CreateOrUpdateBasketAsync(CustomerBasket basket, TimeSpan? TTL = null)
     {
-        var created = await _database.StringSetAsync(
-            basket.Id,
-            JsonSerializer.Serialize(basket),
-            TimeSpan.FromDays(30));
-
-        if (!created)
-        {
-            return null;
-        }
-
-        return await GetBasketAsync(basket.Id);
+        var value = JsonSerializer.Serialize(basket);
+        var result = await _database.StringSetAsync(basket.Id, value, TTL ?? TimeSpan.FromDays(7));
+        return result ? basket : null;
     }
 
     public async Task<bool> DeleteBasketAsync(string basketId)
     {
+        if (string.IsNullOrWhiteSpace(basketId))
+            return false;
+
         return await _database.KeyDeleteAsync(basketId);
     }
 }
