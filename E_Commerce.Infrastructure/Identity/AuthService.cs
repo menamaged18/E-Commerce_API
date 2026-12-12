@@ -96,8 +96,6 @@ public class AuthService : IAuthService
             user.Address = new Address { UserId = user.Id };
         }
 
-        user.Address.FirstName = addressDto.FirstName;
-        user.Address.LastName = addressDto.LastName;
         user.Address.Street = addressDto.Street;
         user.Address.City = addressDto.City;
         user.Address.State = addressDto.State;
@@ -162,8 +160,6 @@ public class AuthService : IAuthService
     {
         return new AddressDto
         {
-            FirstName = address.FirstName,
-            LastName = address.LastName,
             Street = address.Street,
             City = address.City,
             State = address.State,

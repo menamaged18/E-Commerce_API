@@ -1,7 +1,6 @@
 using E_Commerce.Domain.Identity;
 using E_Commerce.Domain.Orders;
 using E_Commerce.Domain.Products;
-using E_Commerce.Infrastructure.Configurations;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -35,8 +34,6 @@ public class AppDbContext : IdentityDbContext<User>
 
         builder.Entity<Address>(address =>
         {
-            address.Property(a => a.FirstName).HasMaxLength(50);
-            address.Property(a => a.LastName).HasMaxLength(50);
             address.Property(a => a.Street).HasMaxLength(100);
             address.Property(a => a.City).HasMaxLength(50);
             address.Property(a => a.State).HasMaxLength(50);

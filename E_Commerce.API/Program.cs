@@ -3,10 +3,12 @@ using E_Commerce.Application.Basket;
 using E_Commerce.Application.Identity;
 using E_Commerce.Domain.Identity;
 using E_Commerce.Infrastructure;
+using E_Commerce.Infrastructure.Data;
 using E_Commerce.Infrastructure.Identity;
 using E_Commerce.Infrastructure.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using StackExchange.Redis;
@@ -92,12 +94,22 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
+builder.Services.AddScoped<IdentityDataSeeder>();
+
+
+
 var app = builder.Build();
+
 
 // Seed database
 //using (var scope = app.Services.CreateScope())
 //{
-//    await DbSeeder.SeedAsync(scope.ServiceProvider);
+//    var services = scope.ServiceProvider;
+//    var dbContext = services.GetRequiredService<AppDbContext>();
+//    await dbContext.Database.MigrateAsync();
+
+//    var seeder = services.GetRequiredService<IdentityDataSeeder>();
+//    await seeder.SeedAsync();
 //}
 
 if (app.Environment.IsDevelopment())
