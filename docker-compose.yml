@@ -33,27 +33,28 @@ services:
       start_period: 5s
     restart: unless-stopped
 
-  ecommerce-api:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: ecommerce-api
-    depends_on:
-      ecommerce-db:
-        condition: service_healthy
-      ecommerce-redis:
-        condition: service_healthy   # wait for Redis, not just container start
-    environment:
-      ConnectionStrings__DefaultConnection: "Server=ecommerce-db,1433;Database=ECommerceDb;User=SA;Password=minaAdminPassword@123;TrustServerCertificate=True"
-      ConnectionStrings__Redis: "ecommerce-redis:6379,abortConnect=false"
-      Token__Key: "E-Commerce-API-Development-Secret-Key-With-At-Least-32-Characters"
-      Token__Issuer: "E-Commerce-API"
-      Token__Audience: "E-Commerce-Client"
-      ASPNETCORE_ENVIRONMENT: Development
-      ASPNETCORE_URLS: "http://+:8080"
-    ports:
-      - "8080:8080"
-    restart: on-failure
+  # commented the project service for now, as it is not needed for the current setup. Uncomment and configure it if you want to run the API service in Docker.
+  # ecommerce-api:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #   container_name: ecommerce-api
+  #   depends_on:
+  #     ecommerce-db:
+  #       condition: service_healthy
+  #     ecommerce-redis:
+  #       condition: service_healthy
+  #   environment:
+  #     ConnectionStrings__DefaultConnection: "Server=ecommerce-db,1433;Database=ECommerceDb;User=SA;Password=minaAdminPassword@123;TrustServerCertificate=True"
+  #     ConnectionStrings__Redis: "ecommerce-redis:6379,abortConnect=false"
+  #     Token__Key: "E-Commerce-API-Development-Secret-Key-With-At-Least-32-Characters"
+  #     Token__Issuer: "E-Commerce-API"
+  #     Token__Audience: "E-Commerce-Client"
+  #     ASPNETCORE_ENVIRONMENT: Development
+  #     ASPNETCORE_URLS: "http://+:8080"
+  #   ports:
+  #     - "8080:8080"
+  #   restart: on-failure
 
 volumes:
   ecommerce_db_data:

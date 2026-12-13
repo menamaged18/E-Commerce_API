@@ -102,15 +102,15 @@ var app = builder.Build();
 
 
 // Seed database
-//using (var scope = app.Services.CreateScope())
-//{
-//    var services = scope.ServiceProvider;
-//    var dbContext = services.GetRequiredService<AppDbContext>();
-//    await dbContext.Database.MigrateAsync();
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    var dbContext = services.GetRequiredService<AppDbContext>();
+    await dbContext.Database.MigrateAsync();
 
-//    var seeder = services.GetRequiredService<IdentityDataSeeder>();
-//    await seeder.SeedAsync();
-//}
+    var seeder = services.GetRequiredService<IdentityDataSeeder>();
+    await seeder.SeedAsync();
+}
 
 if (app.Environment.IsDevelopment())
 {
